@@ -911,6 +911,9 @@ settings are written. It runs again whenever the player changes their copy.
 
 - The step runs with no window and never asks anything or waits for input: everything it needs
   comes from its arguments and environment.
+- It starts in your game's folder (`{install}`), wherever in it its program sits, so a relative
+  argument is read from there too: `"program": ["kit/python.exe"]` with `"args": ["kit/setup.py"]`
+  finds the script in the kit. `{install}/kit/setup.py` says the same in full.
 - Print lines like `progress 0.4 Unpacking menu art` as you go. The number is from 0 to 1 and the
   text after it shows under the step.
 - There's no time limit: a full build on a Steam Deck can take hours. A step that prints nothing at
