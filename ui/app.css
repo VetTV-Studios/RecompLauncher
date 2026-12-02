@@ -15,6 +15,8 @@
   --fill:rgba(244,248,252,.035);--fill2:rgba(244,248,252,.065);--fill3:rgba(244,248,252,.11);
   --switch-off:var(--fill3);--switch-knob:var(--ink);--switch-knob-shadow:none;
   --grad:linear-gradient(180deg,#34F2E8,#377BB6);
+  /* The site's backdrop (recomplauncher.com .backdrop): a navy pool of light under the page. */
+  --glow:radial-gradient(120% 90% at 50% 115%,#0b2233 0%,rgba(11,34,51,0) 62%);
   /* A faint grain laid over big gradients and blurred art: it breaks up the colour steps an 8-bit
      screen shows in them (the webviews have no 10-bit or HDR output). One shared 256 px tile of
      blue noise (fine, without clumps), lifting and darkening by about the same amount on dark
@@ -23,16 +25,16 @@
   --r:16px;--ease:cubic-bezier(.2,.8,.2,1);
   --side-w:248px;
 }
-body.oled{--bg:#000;--bg2:#000;--side:#000;--card:#0b0b0d;--card2:#131316;--card3:#1b1b1f}
+body.oled{--bg:#000;--bg2:#000;--side:#000;--card:#0b0b0d;--card2:#131316;--card3:#1b1b1f;--glow:none}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden}
-body{font:500 15px/1.5 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;user-select:none;cursor:default}
+body{font:500 15px/1.5 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--glow),var(--bg);-webkit-font-smoothing:antialiased;user-select:none;cursor:default}
 h1,h2,h3{font-family:Archivo,Figtree,sans-serif;font-stretch:112%;letter-spacing:-.02em;margin:0;line-height:1.12}
 h1{font-size:32px;font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:17px;font-weight:700;font-stretch:106%;letter-spacing:-.01em}
 a{color:var(--cyan);text-decoration:none}a:hover{color:var(--ink)}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 input,select,textarea{font:inherit;color:var(--ink)}
 .muted{color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -47,7 +49,7 @@ input,select,textarea{font:inherit;color:var(--ink)}
 #brand{display:flex;align-items:center;gap:12px;height:52px;padding:0 9px;border-radius:14px;white-space:nowrap;transition:background .15s}
 #brand:hover{background:var(--fill2)}
 #brand img{width:34px;height:34px;flex:none}
-.word{font:700 semi-expanded 20px/1 Archivo,sans-serif;letter-spacing:-.025em}.word b{font-weight:700;color:var(--cyan)}
+.word{font:700 semi-expanded 20px/1 Archivo,sans-serif;letter-spacing:-.025em}.word b{font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* Sections and pins share a scroll area so short windows keep every destination reachable. */
 .side-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .side-scroll::-webkit-scrollbar{width:8px}
@@ -1151,14 +1153,14 @@ body.first-run #app{display:none}
 .gb-variants{display:grid;gap:8px;margin:14px 0 4px}.gb-variants .btn{justify-content:flex-start}
 
 /* ===== 0.8: the 2.0 site look ==========================================================
-   Solid panels with a thin edge, no frosted glass. Buttons a little square and flat: cyan for the
-   one thing to do, dark for the rest. Headings in Archivo, wide and heavy. */
+   Solid panels with a thin edge, no frosted glass. Buttons a little square and flat: the brand
+   gradient for the one thing to do, dark for the rest. Headings in Archivo, wide and heavy. */
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.card{border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.card{border-radius:var(--r);background:var(--card);border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(244,248,252,.05)}
 .btn{border-radius:12px;background:var(--card2);border-color:var(--line2);box-shadow:none}
 .btn:hover{background:var(--card3);border-color:var(--line3)}
-.btn.main{background:var(--cyan);color:#06121A;border:1px solid var(--cyan);box-shadow:none}
-.btn.main:hover{background:#6ff7f0;border-color:#6ff7f0;filter:none;box-shadow:0 10px 26px -10px rgba(52,242,232,.7)}
+.btn.main{background:var(--grad);color:#06121A;border:1px solid transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.main:hover{background:var(--grad);border-color:transparent;filter:brightness(1.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 4px rgba(52,242,232,.2),0 10px 26px -10px rgba(52,242,232,.7)}
 .btn.big{border-radius:14px}
 .btn.sm{border-radius:10px}
 .sq{border-radius:14px}.sq.sm{border-radius:12px}
@@ -1937,8 +1939,8 @@ body.light{--noise:url(img/noise-light.png);--paper:#F7F8FA;--bg:#ECEEF2;--bg2:#
   --warn:#8A5A00;--bad:#B42318;--ai:#5B3FD1;--ok:#127A45;
   --line:rgba(14,22,38,.09);--line2:rgba(14,22,38,.15);--line3:rgba(14,22,38,.26);
   --fill:rgba(14,22,38,.035);--fill2:rgba(14,22,38,.06);--fill3:rgba(14,22,38,.1);
-  --switch-off:rgba(14,22,38,.14);--switch-knob:var(--paper);--switch-knob-shadow:0 1px 3px rgba(14,22,38,.35);color-scheme:light}
-body.light .slide, body.light .gp-hero, body.light .sl-in, body.light .gp-amb, body.light .sl-arrows, body.light .badge{--ink:#F4F8FC;--muted:#C9D2DE;--dim:#AAB4C4;--cyan:#34F2E8;--cyan-h:#6ff7f0;--warn:#f5b83d;--bad:#ff7a7a;--ai:#c9b6ff;--ok:#3ee08f;--line2:rgba(244,248,252,.14);--fill:rgba(244,248,252,.035);--fill2:rgba(244,248,252,.065)}
+  --switch-off:rgba(14,22,38,.14);--switch-knob:var(--paper);--switch-knob-shadow:0 1px 3px rgba(14,22,38,.35);--glow:none;--grad:linear-gradient(180deg,#0b938a,#2A6AA5);color-scheme:light}
+body.light .slide, body.light .gp-hero, body.light .sl-in, body.light .gp-amb, body.light .sl-arrows, body.light .badge{--ink:#F4F8FC;--muted:#C9D2DE;--dim:#AAB4C4;--cyan:#34F2E8;--cyan-h:#6ff7f0;--grad:linear-gradient(180deg,#34F2E8,#377BB6);--warn:#f5b83d;--bad:#ff7a7a;--ai:#c9b6ff;--ok:#3ee08f;--line2:rgba(244,248,252,.14);--fill:rgba(244,248,252,.035);--fill2:rgba(244,248,252,.065)}
 /* The dark theme's bright greens and cyans, written as fixed colours, as words or ticks on paper. */
 body.light :is(.tag.complete,.tag.ok,.known-fix b,.gp-note.complete b,.oob-pick .oob-rec,.ca-pick em,.sup-ok,.ach-verdict.yes,.ach-grp code.yes,.ach-rep.fixed,.pick-newer,.set-row .k .svp-set){color:var(--ok)}
 body.light :is(.vtick,.vpill,.follow-btn.on){color:var(--cyan)}
