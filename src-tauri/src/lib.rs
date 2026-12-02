@@ -5256,7 +5256,11 @@ fn run_prepare_idle(pr: &profile::Prepare, install: &Path, copy: Option<&Path>, 
     for (k, v) in appimage_vars(&exe, install, sysenv::for_games("LD_LIBRARY_PATH")) {
         c.env(k, v);
     }
-    c.args(&args).current_dir(exe.parent().unwrap_or(install)).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped());
+    // The step runs from the game's folder, not its program's: `prepare.program` is named from
+    // there, so a relative argument means the same place. From the program's own folder a step
+    // whose program sits in a subfolder (a bundled Python under `game-build/python/`, say, run
+    // with `game-build/setup_game.py`) looked under that subfolder instead and never found it.
+    c.args(&args).current_dir(install).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -13480,6 +13484,34 @@ mod prepare_env_tests {
         let gone = !dir.join(setup_temp::FOLDER).exists();
         let _ = std::fs::remove_dir_all(&dir);
         assert!(gone);
+    }
+
+    #[test]
+    fn a_step_whose_program_is_in_a_subfolder_runs_from_the_games_folder() {
+        // A space in the folder's name too: the argument has to reach the step whole.
+        let dir = std::env::temp_dir().join(format!("rl prep kit-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let kit = dir.join("kit");
+        std::fs::create_dir_all(&kit).unwrap();
+        std::fs::write(kit.join("payload.txt"), b"payload").unwrap();
+        #[cfg(windows)]
+        let (name, script) = ("run.bat", "@echo off\r\nif exist \"%~1\" (echo found>found.txt) else (echo missing>found.txt & exit /b 3)\r\n");
+        #[cfg(not(windows))]
+        let (name, script) = ("run.sh", "#!/bin/sh\nif [ -f \"$1\" ]; then echo found > found.txt; else echo missing > found.txt; exit 3; fi\n");
+        std::fs::write(kit.join(name), script).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(kit.join(name), std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        // As a kit-layout game names them: the program and its script argument both from the
+        // game's folder, the program itself in a subfolder.
+        let pr = profile::Prepare { program: vec![format!("kit/{name}")], args: vec!["kit/payload.txt".into()], label: "Step".into(), options: vec![], version: String::new(), done: vec![], env: BTreeMap::new(), keeps_copy: false };
+        let res = run_step(&dir, &pr);
+        let found = std::fs::read_to_string(dir.join("found.txt")).unwrap_or_default();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(res, Ok(()));
+        assert_eq!(found.trim(), "found", "the relative argument is found from the game's folder");
     }
 
     fn fresh_dir(name: &str) -> PathBuf {
